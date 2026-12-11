@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">NIFT Prep Blocker</string>
+    <string name="accessibility_desc">Blocks distracting apps during active NIFT study timers while allowing Chrome and YouTube.</string>
+</resources>
