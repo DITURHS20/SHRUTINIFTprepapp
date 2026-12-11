@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NIFT B.Des Mobile Prep Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .task-done { text-decoration: line-through; opacity: 0.6; }
+    .card-flip-inner { transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+    .card-flipped { transform: rotateY(180deg); }
+    .card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .card-back { transform: rotateY(180deg); }
+    .pb-safe { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">NIFT B.Des Prep Hub</h1>
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
+            10 Jan
+          </span>
+        </div>
+        <p id="header-sub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+          Tier-Wise + Day-Wise · Tap any task to start its timer
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-allowed-apps" type="button"
+          class="px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold hover:bg-indigo-100 transition">
+          Allowed Apps
+        </button>
+        <button id="btn-dark-toggle" type="button" aria-label="Toggle Dark Mode"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <span id="dark-icon" class="text-sm leading-none">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact Progress Strip -->
+    <div class="max-w-3xl mx-auto px-4 pb-2.5">
+      <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+        <span class="text-slate-600 dark:text-slate-400">29-Day Mastery</span>
+        <span id="progress-label" class="text-indigo-600 dark:text-indigo-400 font-bold">0% (0/87 tasks)</span>
+      </div>
+      <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Task Timer Sticky Bar (Appears when a task is started) -->
+  <div id="active-task-bar" class="hidden sticky top-[98px] z-20 bg-slate-900 dark:bg-indigo-950 text-white border-b border-slate-700 shadow-lg">
+    <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="min-w-0 flex-1">
+        <p id="active-task-meta" class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 truncate">Day 1 · Active Task</p>
+        <p id="active-task-title" class="text-xs sm:text-sm font-semibold truncate">Task Title</p>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span id="active-task-clock" class="font-mono text-base sm:text-lg font-extrabold text-amber-300">45:00</span>
+        <button id="btn-stop-task-timer" type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+          Stop
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Viewport -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 pb-safe">
+
+    <!-- TAB 1: TIER-WISE & DAY-WISE PLAN -->
+    <section id="view-plan" class="space-y-4">
+      <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-4 text-white shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-100">Tier-Wise + Day-Wise (12 Dec – 9 Jan)</p>
+            <h2 class="text-base sm:text-lg font-extrabold mt-0.5">Tap a Task → Start Timer → Stop → Agree</h2>
+            <p class="text-xs text-indigo-100 mt-1">Every day has exact minute targets (5h weekdays / 7h weekends) & clickable PYQ quizzes.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="pyq-solved-badge" class="inline-block px-2.5 py-1 rounded-xl bg-white/20 text-xs font-bold">0 PYQs Solved</span>
+          </div>
+        </div>
+
+        <!-- View Mode & Tier Filter -->
+        <div class="mt-3 pt-3 border-t border-white/20 flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex bg-white/15 p-0.5 rounded-xl">
+            <button id="mode-tier-day" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs">By Tier (1→7)</button>
+            <button id="mode-flat-day" type="button" class="px-3 py-1 rounded-lg text-xs font-bold text-white/90 hover:text-white">Day 1→29</button>
+          </div>
+          <button id="btn-jump-pending" type="button" class="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold transition">
+            Next Pending Day ↓
+          </button>
+        </div>
+      </div>
+
+      <div id="tiers-container" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 2: GK & VOCAB FLASHCARDS -->
+    <section id="view-cards" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex gap-1.5 flex-wrap" id="fc-categories">
+          <button type="button" data-cat="all" class="fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-indigo-600 text-white">All</button>
+          <button type="button" data-cat="embroidery" class="fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Embroideries</button>
+          <button type="button" data-cat="fibres" class="fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Fibres</button>
+          <button type="button" data-cat="foreign" class="fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Foreign Words</button>
+          <button type="button" data-cat="art" class="fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Art & Design</button>
+        </div>
+        <span id="fc-counter" class="text-xs font-bold text-slate-500 dark:text-slate-400">1 / 1</span>
+      </div>
+
+      <div class="perspective-1000">
+        <div id="fc-card" class="relative w-full min-h-[240px] cursor-pointer card-flip-inner">
+          <div class="card-face absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md p-6 flex flex-col items-center justify-center text-center">
+            <span id="fc-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 mb-3">Category</span>
+            <h3 id="fc-front" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Term</h3>
+            <p class="text-xs text-slate-400 mt-4">Tap card to flip & see answer</p>
+          </div>
+          <div class="card-face card-back absolute inset-0 bg-indigo-600 dark:bg-indigo-900 text-white rounded-3xl shadow-md p-6 flex flex-col items-center justify-center text-center">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-200 mb-2">Answer</span>
+            <p id="fc-back" class="text-base sm:text-lg font-bold leading-snug">Answer</p>
+            <p id="fc-hint" class="text-xs text-indigo-100 mt-3 opacity-90"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <button id="fc-prev" type="button" class="py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          ← Previous
+        </button>
+        <button id="fc-mastered" type="button" class="py-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-sm">
+          ✓ Got It
+        </button>
+        <button id="fc-next" type="button" class="py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Next →
+        </button>
+      </div>
+      <p id="fc-mastered-count" class="text-center text-xs text-slate-500 dark:text-slate-400 font-medium">0 cards marked as mastered</p>
+    </section>
+
+    <!-- TAB 3: CHEAT SHEET -->
+    <section id="view-cheat" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <h2 class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-wide">1. Quant High-Speed Shortcuts</h2>
+        <div class="mt-2.5 space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <strong>Fractions:</strong> 1/2 = 50% · 1/3 = 33.33% · 1/4 = 25% · 1/5 = 20% · 1/6 = 16.67% · 1/8 = 12.5% · 1/9 = 11.11%
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <strong>Successive % / Discount:</strong> Net % = a + b + (ab / 100). Use negative signs for discounts.
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <strong>Compound Interest Powers:</strong> At 10%, 2 yrs = 1.21x (21% CI), 3 yrs = 1.331x (33.1% CI).
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <strong>Cube & Mensuration:</strong> Cube TSA = 6s² · Volume = s³ · Path outside l×b of width w = (l+2w)(b+2w) − lb.
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <h2 class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">2. English Grammar Rules (15 Qs)</h2>
+        <div class="mt-2.5 space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <strong>Formal Letter Sequence:</strong> Address of Addressee → Date → Subject → Salutation → Subscription.
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <strong>Inversion Pairs:</strong> "Hardly / Scarcely ... when" (never "than"). "No sooner ... than".
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <strong>Passive Structure:</strong> "It is time to [verb] [obj]" → "It is time for [obj] to be [V3]".
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+            <strong>Articles:</strong> Always use "The" before rivers (The Ganga, The Nile) and communities (The Hindus).
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <h2 class="text-sm font-extrabold text-rose-600 dark:text-rose-400 uppercase tracking-wide">3. CAT Beginner Scoring Rules</h2>
+        <ul class="mt-2.5 space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+          <li><strong>Thumbnail First:</strong> Spend 5 mins planning layout in small boxes before touching the main sheet.</li>
+          <li><strong>Avoid Overdoing:</strong> Clean, bold shapes + neat fineliner outlines beat messy over-detailed drawings.</li>
+          <li><strong>Product Callouts:</strong> Always add 5–6 arrow labels explaining materials, ergonomics, and user benefit.</li>
+          <li><strong>Grid Rule:</strong> Use a ruler for the 6"×6" grid and keep a 3–4 color harmonious palette.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TAB 4: CAT SKETCHING TIMER -->
+    <section id="view-timer" class="hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-md text-center">
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">
+          CAT Practice Timer
+        </span>
+        <div id="timer-display" class="text-5xl sm:text-6xl font-extrabold tracking-tight my-6 font-mono text-slate-900 dark:text-white">
+          45:00
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 mb-6">
+          <button type="button" data-mins="15" class="timer-preset py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">15 min</button>
+          <button type="button" data-mins="30" class="timer-preset py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">30 min</button>
+          <button type="button" data-mins="45" class="timer-preset py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">45 min</button>
+          <button type="button" data-mins="60" class="timer-preset py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">60 min</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button id="timer-toggle" type="button" class="py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+            Start Timer
+          </button>
+          <button id="timer-reset" type="button" class="py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm transition">
+            Reset
+          </button>
+        </div>
+
+        <p id="timer-tip" class="text-xs text-slate-500 dark:text-slate-400 mt-5">
+          45 mins = Ideal time for 1 Product Design or 1 Grid Pattern question in the real 3-hour CAT exam.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto grid grid-cols-4">
+      <button type="button" data-tab="plan" class="nav-tab py-2.5 flex flex-col items-center gap-0.5 text-indigo-600 dark:text-indigo-400 font-bold">
+        <span class="text-lg leading-none">📋</span>
+        <span class="text-[10px]">Plan</span>
+      </button>
+      <button type="button" data-tab="cards" class="nav-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium">
+        <span class="text-lg leading-none">🃏</span>
+        <span class="text-[10px]">Flashcards</span>
+      </button>
+      <button type="button" data-tab="cheat" class="nav-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium">
+        <span class="text-lg leading-none">⚡</span>
+        <span class="text-[10px]">Shortcuts</span>
+      </button>
+      <button type="button" data-tab="timer" class="nav-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium">
+        <span class="text-lg leading-none">⏱️</span>
+        <span class="text-[10px]">CAT Timer</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- TASK COMPLETION CONFIRMATION MODAL (Triggered on Stop) -->
+  <div id="confirm-task-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-900/50 flex items-center justify-center text-2xl mb-3">✅</div>
+      <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Have you completed this task?</h2>
+      <p id="confirm-task-desc" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed"></p>
+      <p id="confirm-task-elapsed" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 mt-2"></p>
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button id="btn-confirm-not-yet" type="button"
+          class="py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 transition">
+          Not Yet
+        </button>
+        <button id="btn-confirm-agree" type="button"
+          class="py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+          Agree (Mark Done)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PYQ QUIZ MODAL -->
+  <div id="pyq-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="modal-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white">2025 Q49</span>
+          <span id="modal-section" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Quant</span>
+        </div>
+        <button id="modal-close" type="button" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <p id="modal-question" class="text-sm sm:text-base font-semibold leading-relaxed text-slate-900 dark:text-slate-100 whitespace-pre-line"></p>
+        <div id="modal-options" class="space-y-2"></div>
+        <button id="modal-reveal" type="button"
+          class="w-full py-3 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-bold hover:opacity-90 transition">
+          Reveal Solution
+        </button>
+        <div id="modal-solution-box" class="hidden rounded-2xl p-4 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+          <p id="modal-answer-line" class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300"></p>
+          <p id="modal-solution-text" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALLOWED STUDY APPS MODAL -->
+  <div id="apps-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Allowed Study Apps</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Only ticked apps work during your study timer.</p>
+        </div>
+        <button id="apps-modal-close" type="button" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <div class="px-5 pt-3">
+        <input id="apps-search" type="text" placeholder="Search installed apps (e.g. YouTube, Gemini)..."
+          class="w-full text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div id="apps-list" class="p-5 overflow-y-auto space-y-2 flex-1"></div>
+      <div class="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <span id="apps-selected-count" class="text-xs font-bold text-slate-500 dark:text-slate-400">0 selected</span>
+        <button id="apps-save-btn" type="button"
+          class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+          Save Allowed Apps
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg"></div>
+
+  <script>
+    const PYQ_BANK = {
+      "2025 Q64": {
+        year: "2025", section: "Logical Reasoning",
+        q: "Five persons – A, B, C, D and E scored different marks in an examination. If B scored more marks than D and E only, while C has not scored the highest marks, then who among the following has scored the second highest marks?",
+        options: ["D", "B", "C", "A"], correct: 2,
+        sol: "1. 'B scored more marks than only D and E' means B is 3rd from the top.\n2. The top two are A and C. Since C is not the highest, A is 1st and C is 2nd."
+      },
+      "2025 Q61": {
+        year: "2025", section: "Logical Reasoning",
+        q: "C is the daughter of A; A and B are brothers; F is the father of B and D is the daughter of F. Which of the following statements is/are true?\nA. D is the paternal aunt of C.\nB. B and C are cousins.\nC. C and D are sisters.\nD. A and D are brothers.\nE. B is the paternal uncle of C.",
+        options: ["D only", "A and C only", "B only", "A and E only"], correct: 3,
+        sol: "A, B (males) and D (female) are siblings (children of F). C is A's daughter. Therefore D is C's paternal aunt (A) and B is C's paternal uncle (E)."
+      },
+      "2026 LR Q1": {
+        year: "2026", section: "Logical Reasoning",
+        q: "Find the next term in the following pattern:\nAZ2, CX4, EV8, GT16, ?",
+        options: ["IR32", "HS32", "IR24", "JQ32"], correct: 0,
+        sol: "First letters (+2): A → C → E → G → I.\nSecond letters (−2): Z → X → V → T → R.\nNumbers (×2): 2 → 4 → 8 → 16 → 32. Answer: IR32."
+      },
+      "2026 LR Q2": {
+        year: "2026", section: "Logical Reasoning",
+        q: "Statements:\nI. All models are fashion designers.\nII. All YouTubers are models.\nConclusions:\nI. All models are YouTubers.\nII. All YouTubers are fashion designers.",
+        options: ["Only Conclusion I follows", "Only Conclusion II follows", "Both follow", "Neither follows"], correct: 1,
+        sol: "YouTubers ⊂ Models ⊂ Fashion Designers. Thus all YouTubers are fashion designers (Conclusion II follows), while all models need not be YouTubers."
+      },
+      "2026 LR Q3": {
+        year: "2026", section: "Logical Reasoning",
+        q: "A person starts facing east and walks 5 km. He then turns 90° to the right and walks 9 km. After that, he turns 90° to the left and walks 3 km. In which direction is he now facing, and how far is he from his starting point?",
+        options: ["East, ~12.04 km", "South, 12 km", "East, 17 km", "West, ~12.04 km"], correct: 0,
+        sol: "Net East = 5 + 3 = 8 km; South = 9 km. Final direction: East.\nDistance = √(8² + 9²) = √145 ≈ 12.04 km."
+      },
+      "2025 Q11": {
+        year: "2025", section: "English Grammar",
+        q: "Convert from Indirect Speech to Direct Speech:\nShe ordered me to go and shut the door.",
+        options: ["She shouted, \"Go shut the door\".", "\"Let the door be shut\", she ordered.", "She said, \"Please go shut the door\".", "\"Go and shut the door,\" she said."], correct: 3,
+        sol: "Imperative commands convert to \"Go and shut the door,\" she said."
+      },
+      "2025 Q14": {
+        year: "2025", section: "English Grammar",
+        q: "Fill in the blanks with suitable articles:\n_______ Ganga is considered holy by _______ Hindus.",
+        options: ["A, a", "The, the", "A, the", "The, a"], correct: 1,
+        sol: "'The' is used before river names (The Ganga) and communities/groups (The Hindus)."
+      },
+      "2025 Q15": {
+        year: "2025", section: "English Grammar",
+        q: "Change from Active Voice to Passive Voice:\nIt is time to write the D.O. letter.",
+        options: ["None of the above", "Tell him that it is the time for the D.O. letter to be written", "The D.O. letter is to be written on time.", "It is time for the D.O. letter to be written."], correct: 3,
+        sol: "Pattern: 'It is time to [V1] [object]' → 'It is time for [object] to be [V3]'."
+      },
+      "2025 Q19": {
+        year: "2025", section: "English Communication",
+        q: "Arrange the following parts of a formal letter in the correct order:\nA. subscription  B. subject  C. salutation  D. date  E. address of addressee",
+        options: ["D – E – A – B – C", "E – D – B – C – A", "B – A – D – C – E", "A – C – D – E – B"], correct: 1,
+        sol: "Formal letter order: Address of Addressee (E) → Date (D) → Subject (B) → Salutation (C) → Subscription (A)."
+      },
+      "2025 Q22": {
+        year: "2025", section: "English Communication",
+        q: "Which of the following subscriptions is NOT appropriate for an informal letter to a very close friend?",
+        options: ["Your obediently", "Yours truly", "With warm wishes", "Yours affectionately"], correct: 0,
+        sol: "'Your obediently' is strictly for formal/official letters (principals, authorities), not close friends."
+      },
+      "2025 Q32": {
+        year: "2025", section: "English Grammar",
+        q: "Convert to Indirect Speech:\nZuigi said, \"May I have some fries?\"",
+        options: ["Zuigi asked if he may have some fries.", "Zuigi asked to be given some fries.", "Zuigi wanted to have some fries.", "Zuigi asked if he might have some fries."], correct: 3,
+        sol: "'said' changes to 'asked', 'may' changes to 'might', and 'I' changes to 'he'."
+      },
+      "2025 Q34": {
+        year: "2025", section: "English Grammar",
+        q: "Rectify the underlined error:\nHardly had they reached the auditorium [than the concert started].",
+        options: ["hence the concert started.", "and the concert started.", "when the concert started.", "therefore the concert started."], correct: 2,
+        sol: "Correlative conjunction rule: 'Hardly / Scarcely ... when' (never 'than')."
+      },
+      "2025 Q39": {
+        year: "2025", section: "English Grammar",
+        q: "Choose the appropriate Passive Voice form:\nWhat are you reading these days?",
+        options: ["What had you read those days?", "These days what will you read?", "What is being read by you these days?", "What do you read these days?"], correct: 2,
+        sol: "Present continuous ('are reading') becomes 'is being read' in passive voice."
+      },
+      "2025 Q77": {
+        year: "2025", section: "GK · Indian Textiles",
+        q: "Match Indian Embroidery (List I) with States (List II):\nA. Kashida  B. Kantha  C. Kasuti  D. Phulkari\nI. Punjab  II. Kashmir  III. Karnataka  IV. Bengal",
+        options: ["A-I, B-III, C-II, D-IV", "A-II, B-IV, C-III, D-I", "A-IV, B-I, C-III, D-II", "A-II, B-III, C-IV, D-I"], correct: 1,
+        sol: "Kashida → Kashmir (II), Kantha → Bengal (IV), Kasuti → Karnataka (III), Phulkari → Punjab (I)."
+      },
+      "2025 Q78": {
+        year: "2025", section: "GK · Fibres",
+        q: "Which of the following is NOT a natural fibre?",
+        options: ["Animal Secretion", "Nut Husk Fibres", "Rayon-Cuprammonium", "Bast Fibres"], correct: 2,
+        sol: "Rayon-Cuprammonium is a regenerated/man-made cellulose fibre."
+      },
+      "2025 Q83": {
+        year: "2025", section: "GK · Indian Textiles",
+        q: "The term used for silver and gold metal embroidery is:",
+        options: ["Chikankari", "Zardozi", "Kashida", "Phulkari"], correct: 1,
+        sol: "Zardozi uses gold and silver metallic threads, wires, beads, and pearls."
+      },
+      "2025 Q84": {
+        year: "2025", section: "GK · Fibres",
+        q: "Which one of the following is an elastomeric fibre?",
+        options: ["Acrylic", "Nylon", "Spandex", "Modacrylic"], correct: 2,
+        sol: "Spandex (Elastane/Lycra) is the well-known stretch (elastomeric) fibre."
+      },
+      "2025 Q87": {
+        year: "2025", section: "GK · Design & Color",
+        q: "Which colours are tints and shade of one colour?",
+        options: ["monolithic colours", "biochromatic colours", "dichromatic colours", "monochromatic colours"], correct: 3,
+        sol: "Tints and shades of a single hue are called monochromatic colours."
+      },
+      "2025 Q90": {
+        year: "2025", section: "GK · NIFT",
+        q: "India's First Fashion Forecasting Initiative is __________.",
+        options: ["Visionnext", "Fashionext", "VisioNxt", "Fashionforcast"], correct: 2,
+        sol: "VisioNxt is India's first fashion forecasting initiative led by NIFT."
+      },
+      "2025 Q91": {
+        year: "2025", section: "GK · Design",
+        q: "What type of lines adds softness and roundness to a garment?",
+        options: ["Diagonal", "Vertical", "Horizontal", "Curved"], correct: 3,
+        sol: "Curved lines impart softness and roundness."
+      },
+      "2025 Q99": {
+        year: "2025", section: "GK · Repeated",
+        q: "The 'Pochampally Ikat' saree is related to which state of India?",
+        options: ["Tamil Nadu", "Telangana", "Andhra Pradesh", "Maharashtra"], correct: 1,
+        sol: "Pochampally is in Telangana (repeated in 2026!)."
+      },
+      "2025 Q100": {
+        year: "2025", section: "GK · Fibres",
+        q: "Which one is a protein fibre among the below-mentioned fibres?",
+        options: ["Jute", "Rayon", "Silk", "Cotton"], correct: 2,
+        sol: "Silk (from silkworms) is a natural protein fibre."
+      },
+      "2026 GK Q11": {
+        year: "2026", section: "GK · Repeated",
+        q: "Pochampally embroidery/weaving is based on which traditional technique?",
+        options: ["Ikat dyeing technique", "Block printing", "Zardozi", "Tie-and-dye Bandhani"], correct: 0,
+        sol: "Pochampally sarees use the traditional Ikat resist-dyeing technique."
+      },
+      "2025 Q5": {
+        year: "2025", section: "English Vocab · Repeated",
+        q: "Choose the most appropriate meaning of the word 'conspicuous':",
+        options: ["Sluggish", "Invisible", "Immobile", "Noticeable"], correct: 3,
+        sol: "'Conspicuous' means standing out or clearly visible/noticeable. (Repeated in 2026!)"
+      },
+      "2026 Eng Q6": {
+        year: "2026", section: "English Vocab · Repeated",
+        q: "Write a synonym of the word \"Conspicuous.\"",
+        options: ["Hidden", "Obvious / Noticeable", "Vague", "Silent"], correct: 1,
+        sol: "Conspicuous = Obvious / Noticeable. Repeated directly from 2025 Q5."
+      },
+      "2025 Q25": {
+        year: "2025", section: "English · Foreign Words",
+        q: "Match the foreign words:\nA. bona fide  B. faux pas  C. aficionado  D. de facto\nI. enthusiastic adherent  II. in fact  III. genuine  IV. gaffe",
+        options: ["A-III, B-IV, C-I, D-II", "A-IV, B-III, C-II, D-I", "A-I, B-II, C-III, D-IV", "A-II, B-III, C-IV, D-I"], correct: 0,
+        sol: "bona fide = genuine (III); faux pas = gaffe (IV); aficionado = enthusiastic adherent (I); de facto = in fact (II)."
+      },
+      "2025 Q33": {
+        year: "2025", section: "English · Foreign Words",
+        q: "The term 'Vox Populi' signifies what and from which language has it been taken?",
+        options: ["a Spanish Brand; Spanish", "Common thought; Greek", "Voice of the people; Latin", "Common thought; German"], correct: 2,
+        sol: "Vox Populi is Latin for 'Voice of the people'."
+      },
+      "2025 CAT Q1": {
+        year: "2025", section: "CAT · Product Design",
+        q: "Design a light equipment for any one of the following and write a brief about its features:\n(a) An embroiderer\n(b) Book lover to read in bed\n(c) A make-up artist",
+        options: [], correct: null,
+        sol: "• Sketch clean 3D box/cylinder forms + black fineliner outline.\n• Add 5–6 arrow callouts (LED ring light, flexible arm, clip-on base, rechargeable battery, magnifying lens).\n• Write 4–5 crisp bullet points explaining ergonomics."
+      },
+      "2025 CAT Q3": {
+        year: "2025", section: "CAT · 2D Pattern Grid",
+        q: "Draw a grid of 6 inches square, divided into squares of 2\" × 2\" (3×3 grid). Create a pattern with shapes, colours and textures inspired by any one:\n(a) Indian Food\n(b) Japanese Zen Garden\n(c) Fashion in Paris",
+        options: [], correct: null,
+        sol: "• Use a ruler for razor-sharp 2\"×2\" boxes.\n• Pick a 3–4 color palette.\n• Mix stylized motifs with varied textures (dots, stripes, shading)."
+      },
+      "2025 CAT Q2": {
+        year: "2025", section: "CAT · Observational",
+        q: "Draw and render any one of the following:\n(a) Your favourite content on the phone screen\n(b) Your tea cup in a serving tray\n(c) Your hands holding a book while reading",
+        options: [], correct: null,
+        sol: "• Focus on accurate proportions and ellipses.\n• Keep a single consistent light source with grounded cast shadows.\n• Avoid over-detailing—clean shading wins marks."
+      },
+      "2025 Q49": {
+        year: "2025", section: "Quant · Discounts",
+        q: "A fashion house offers 40% discount in week 1, 20% in week 2, and 10% in week 3 (successive). Amit bought a trouser on the last day for ₹342. How much would it have cost before the sale?",
+        options: ["₹1200", "₹850", "₹1140", "₹900"], correct: 0,
+        sol: "After 40%, 20%, 10% successive discounts: X × 0.6 × 0.8 × 0.9 = 0.432X = 342 (Official paper key lists Option 1: ₹1200)."
+      },
+      "2025 Q48": {
+        year: "2025", section: "Quant · Ratio & %",
+        q: "Geeta and Rahul's combined monthly salary is ₹30,000. Geeta spends 80% of her salary and Rahul spends 70% of his salary. If their savings are equal in amount, what is Geeta's salary?",
+        options: ["₹24,000", "₹18,000", "₹15,000", "₹12,000"], correct: 1,
+        sol: "0.2G = 0.3R → G/R = 3/2. Geeta = (3/5) × 30,000 = ₹18,000."
+      },
+      "2025 Q59": {
+        year: "2025", section: "Quant · Time & Work",
+        q: "A and B together can knit a sweater in 10 days and A alone can knit it in 15 days. In how many days can B alone knit a sweater?",
+        options: ["30 days", "25 days", "27.5 days", "20 days"], correct: 0,
+        sol: "LCM(10,15) = 30. (A+B) = 3/day, A = 2/day → B = 1/day → 30 days."
+      },
+      "2025 Q56": {
+        year: "2025", section: "Quant · Compound Interest",
+        q: "The compound interest on ₹5,000 at 10% per annum for __________ (in years) is ₹1655.",
+        options: ["3.5", "4", "2.5", "3"], correct: 3,
+        sol: "Amount/P = 6655/5000 = 1.331 = (1.1)³ → 3 years."
+      },
+      "2026 Quant Q4": {
+        year: "2026", section: "Quant · Pipes",
+        q: "Pipe A can fill a tank in 30 minutes, and Pipe B in 20 minutes. If Pipe A is opened first for 5 minutes and then Pipe B is also opened, find the total time taken to fill the tank.",
+        options: ["12 min", "15 min", "18 min", "10 min"], correct: 1,
+        sol: "A fills 5/30 = 1/6. Remaining 5/6 at rate (1/30+1/20 = 1/12) takes 10 min. Total = 15 min."
+      },
+      "2026 Quant Q8": {
+        year: "2026", section: "Quant · Profit & Loss",
+        q: "The marked price of an article is ₹7200. After giving a discount of 10%, the shopkeeper still makes a profit of 8%. Without any discount, what would be the profit percentage?",
+        options: ["18%", "20%", "22%", "25%"], correct: 1,
+        sol: "SP = 6480 → CP = 6480/1.08 = 6000. Without discount, Profit = 1200/6000 = 20%."
+      },
+      "2025 Q42": {
+        year: "2025", section: "Quant · Mensuration",
+        q: "27 cubes having side 2 cm are joined together to form a bigger cube. The surface area of the resulting cube is:",
+        options: ["512 cm²", "64 cm²", "216 cm²", "108 cm²"], correct: 2,
+        sol: "Side = 3 × 2 = 6 cm. Surface Area = 6s² = 216 cm²."
+      }
+    };
+
+    const TIER_META = {
+      1: { title: "Tier 1 · LR Visual & Quick Verbal", badge: "Do First · Very Low Effort", marks: "12–14 / 15 Marks" },
+      2: { title: "Tier 2 · English Rule-Based Grammar", badge: "Do First · Low Effort", marks: "12–15 / 40 Marks" },
+      3: { title: "Tier 3 · Static Textiles, Crafts & Design", badge: "Do First · High Repeat", marks: "12–15 / 25 Marks" },
+      4: { title: "Tier 4 · Repeated Vocab & Foreign Words", badge: "Do First · Low Effort", marks: "8–11 / 40 Marks" },
+      5: { title: "Tier 5 · CAT 2D Grid & Product Design", badge: "Do Second · Highest CAT ROI", marks: "2 of 3 CAT Qs" },
+      6: { title: "Tier 6 · Quant Core 5 Arithmetic", badge: "Do Second · Formula Marks", marks: "10–12 / 20 Marks" },
+      7: { title: "Tier 7 · CAT Scenes, Advanced Quant & Mocks", badge: "Do Last · Final Polish", marks: "Final 25% + Mocks" }
+    };
+
+    // 29 Days mapped simultaneously to Priority Tiers (1 -> 7) and Exact Calendar Dates (12 Dec -> 9 Jan)
+    const DAYS_PLAN = [
+      // Tier 1: Days 1-3
+      { day: 1, date: "Sat, 12 Dec", tier: 1, hours: 7, isWeekend: true, pyqs: ["2025 Q64"],
+        tasks: [
+          { id: "d1_1", mins: 90, tag: "LR · Tier 1", text: "Mirror & Water Images: Solve 25 visual reflection questions" },
+          { id: "d1_2", mins: 180, tag: "CAT", text: "Line quality, 3D primitives (Cube, Cylinder, Sphere) & 5-tone shading" },
+          { id: "d1_3", mins: 150, tag: "LR · Tier 1", text: "Embedded Figures & Order/Ranking drills (25 Qs)" }
+        ]},
+      { day: 2, date: "Sun, 13 Dec", tier: 1, hours: 7, isWeekend: true, pyqs: ["2025 Q61", "2026 LR Q1", "2026 LR Q2", "2026 LR Q3"],
+        tasks: [
+          { id: "d2_1", mins: 120, tag: "LR · Tier 1", text: "Direction Sense (N/S/E/W arrows) & 2-circle Syllogisms (25 Qs)" },
+          { id: "d2_2", mins: 180, tag: "CAT", text: "Light & shadow on everyday objects (mug, bottle, book) + textures" },
+          { id: "d2_3", mins: 120, tag: "LR · Tier 1", text: "Blood Relations & Alphanumeric (+2/-2) series drills" }
+        ]},
+      { day: 3, date: "Mon, 14 Dec", tier: 1, hours: 5, isWeekend: false, pyqs: ["2026 LR Q1", "2026 LR Q2"],
+        tasks: [
+          { id: "d3_1", mins: 90, tag: "LR · Tier 1", text: "Figure Series & Visual Pattern speed drill (30 Qs in 25 mins)" },
+          { id: "d3_2", mins: 150, tag: "CAT", text: "1-Point Perspective basics: Horizon line, vanishing point & room" },
+          { id: "d3_3", mins: 60, tag: "LR · Tier 1", text: "Seating & Scheduling puzzles (Hexagonal & Row arrangements)" }
+        ]},
+
+      // Tier 2: Days 4-6
+      { day: 4, date: "Tue, 15 Dec", tier: 2, hours: 5, isWeekend: false, pyqs: ["2025 Q15", "2025 Q39"],
+        tasks: [
+          { id: "d4_1", mins: 90, tag: "ENG · Tier 2", text: "Active/Passive Voice rules + 'It is time for... to be...' drill (25 Qs)" },
+          { id: "d4_2", mins: 150, tag: "CAT", text: "2-Point Perspective basics: Street corner or café counter" },
+          { id: "d4_3", mins: 60, tag: "ENG · Tier 2", text: "Error Spotting & 'Hardly/Scarcely... when' inversion rules" }
+        ]},
+      { day: 5, date: "Wed, 16 Dec", tier: 2, hours: 5, isWeekend: false, pyqs: ["2025 Q11", "2025 Q32", "2025 Q34"],
+        tasks: [
+          { id: "d5_1", mins: 90, tag: "ENG · Tier 2", text: "Direct/Indirect Speech tense-shift & modal rules (25 Qs)" },
+          { id: "d5_2", mins: 150, tag: "CAT", text: "3-Point Perspective (bird's-eye & worm's-eye) + Foreshortening" },
+          { id: "d5_3", mins: 60, tag: "ENG · Tier 2", text: "Articles ('The' before rivers/groups) & Fixed Prepositions" }
+        ]},
+      { day: 6, date: "Thu, 17 Dec", tier: 2, hours: 5, isWeekend: false, pyqs: ["2025 Q14", "2025 Q19", "2025 Q22"],
+        tasks: [
+          { id: "d6_1", mins: 60, tag: "ENG · Tier 2", text: "Formal Letter 5-step order & Informal vs. Formal closings" },
+          { id: "d6_2", mins: 150, tag: "CAT", text: "Human proportions (8-head canon) & 10 stick-figure action poses" },
+          { id: "d6_3", mins: 90, tag: "ENG · Tier 2", text: "Sentence Rearrangement / Parajumbles drill (20 Qs)" }
+        ]},
+
+      // Tier 3: Days 7-10
+      { day: 7, date: "Fri, 18 Dec", tier: 3, hours: 5, isWeekend: false, pyqs: ["2025 Q77", "2025 Q83", "2025 Q99", "2026 GK Q11"],
+        tasks: [
+          { id: "d7_1", mins: 90, tag: "GK · Tier 3", text: "Indian Embroideries & States (Kashida, Kantha, Kasuti, Phulkari, Ikat)" },
+          { id: "d7_2", mins: 150, tag: "CAT", text: "Hands, feet & expressions (hands holding book/phone)" },
+          { id: "d7_3", mins: 60, tag: "GK · Tier 3", text: "Flashcard drill: Master all 6 Embroidery cards" }
+        ]},
+      { day: 8, date: "Sat, 19 Dec", tier: 3, hours: 7, isWeekend: true, pyqs: ["2025 Q78", "2025 Q84", "2025 Q88", "2025 Q100"],
+        tasks: [
+          { id: "d8_1", mins: 120, tag: "GK · Tier 3", text: "Fibres Classification: Natural vs. Regenerated (Rayon) vs. Spandex" },
+          { id: "d8_2", mins: 210, tag: "CAT", text: "Human figures in environment (vendor/commuter in perspective)" },
+          { id: "d8_3", mins: 90, tag: "GK · Tier 3", text: "Indian Handlooms, GI Tags & National Handloom Day (7 Aug)" }
+        ]},
+      { day: 9, date: "Sun, 20 Dec", tier: 3, hours: 7, isWeekend: true, pyqs: ["2025 Q87", "2025 Q90", "2025 Q91"],
+        tasks: [
+          { id: "d9_1", mins: 120, tag: "GK · Tier 3", text: "NIFT VisioNxt, Garment Line effects & Color Theory terms" },
+          { id: "d9_2", mins: 210, tag: "CAT", text: "Color Theory: Color wheel, warm/cool & monochromatic swatches" },
+          { id: "d9_3", mins: 90, tag: "GK · Tier 3", text: "Folk Paintings (Basohli, Pattachitra) & Temple Architecture (Nagara)" }
+        ]},
+      { day: 10, date: "Mon, 21 Dec", tier: 3, hours: 5, isWeekend: false, pyqs: ["2025 Q77", "2025 Q90"],
+        tasks: [
+          { id: "d10_1", mins: 90, tag: "GK · Tier 3", text: "Indian Geography, Lakes (Wular), Rivers & Polity Static GK" },
+          { id: "d10_2", mins: 150, tag: "CAT", text: "2D Texture & Motif Stylization practice (dots, waves, florals)" },
+          { id: "d10_3", mins: 60, tag: "GK · Tier 3", text: "Revise all Art & Design flashcards until 100% recall" }
+        ]},
+
+      // Tier 4: Days 11-13
+      { day: 11, date: "Tue, 22 Dec", tier: 4, hours: 5, isWeekend: false, pyqs: ["2025 Q25", "2025 Q33"],
+        tasks: [
+          { id: "d11_1", mins: 90, tag: "VOCAB · Tier 4", text: "Foreign Words & Phrases (bona fide, faux pas, vox populi, sui generis)" },
+          { id: "d11_2", mins: 150, tag: "CAT", text: "Lettering, Typography & Logo/Mascot thumbnails" },
+          { id: "d11_3", mins: 60, tag: "VOCAB · Tier 4", text: "Flashcards: Master all Foreign Word cards" }
+        ]},
+      { day: 12, date: "Wed, 23 Dec", tier: 4, hours: 5, isWeekend: false, pyqs: ["2025 Q5", "2026 Eng Q6"],
+        tasks: [
+          { id: "d12_1", mins: 90, tag: "VOCAB · Tier 4", text: "High-freq Synonyms/Antonyms (Conspicuous, Lax, Vindictive, Allay)" },
+          { id: "d12_2", mins: 150, tag: "CAT", text: "Concept Write-ups: 5-bullet ergonomic justification practice" },
+          { id: "d12_3", mins: 60, tag: "VOCAB · Tier 4", text: "Idioms & Spellings drill (Flamboyant, Embarrass, Foot the bill)" }
+        ]},
+      { day: 13, date: "Thu, 24 Dec", tier: 4, hours: 5, isWeekend: false, pyqs: ["2025 Q5", "2025 Q25"],
+        tasks: [
+          { id: "d13_1", mins: 90, tag: "RC · Tier 4", text: "Reading Comprehension speed strategy (2 passages in 15 mins)" },
+          { id: "d13_2", mins: 150, tag: "CAT", text: "Object Transformation (4-step metamorphosis: e.g., spoon to bird)" },
+          { id: "d13_3", mins: 60, tag: "MIXED", text: "Tier 1–4 Rapid Revision Quiz (30 mixed GAT questions)" }
+        ]},
+
+      // Tier 5: Days 14-17
+      { day: 14, date: "Fri, 25 Dec", tier: 5, hours: 5, isWeekend: false, pyqs: ["2025 CAT Q3"],
+        tasks: [
+          { id: "d14_1", mins: 120, tag: "CAT · Tier 5", text: "2D Grid 6\"×6\" (nine 2\"×2\" squares) — Indian Food theme (45m timer)" },
+          { id: "d14_2", mins: 90, tag: "CAT · Tier 5", text: "2D Grid 6\"×6\" — Japanese Zen Garden / Fashion in Paris (45m timer)" },
+          { id: "d14_3", mins: 90, tag: "GAT", text: "English 40-Question Grammar + Vocab Speed Drill (25 mins)" }
+        ]},
+      { day: 15, date: "Sat, 26 Dec", tier: 5, hours: 7, isWeekend: true, pyqs: ["2025 CAT Q1"],
+        tasks: [
+          { id: "d15_1", mins: 150, tag: "CAT · Tier 5", text: "Product Design: Light equipment for Embroiderer + 5 arrow callouts" },
+          { id: "d15_2", mins: 120, tag: "CAT · Tier 5", text: "Product Design: Bed-reading light / Makeup artist light (45m timer)" },
+          { id: "d15_3", mins: 150, tag: "GAT", text: "Visual Reasoning + Current Affairs Digest (2025–26)" }
+        ]},
+      { day: 16, date: "Sun, 27 Dec", tier: 5, hours: 7, isWeekend: true, pyqs: ["2025 CAT Q1", "2025 CAT Q2", "2025 CAT Q3"],
+        tasks: [
+          { id: "d16_1", mins: 180, tag: "CAT · Tier 5", text: "Full 2025 CAT Paper Simulation (3 hours strict timer, 3 Qs)" },
+          { id: "d16_2", mins: 120, tag: "GAT", text: "Full 2025 GAT Paper Simulation (2 hours strict timer, 100 Qs)" },
+          { id: "d16_3", mins: 120, tag: "REVIEW", text: "Score both papers & build Error Log of missed concepts" }
+        ]},
+      { day: 17, date: "Mon, 28 Dec", tier: 5, hours: 5, isWeekend: false, pyqs: ["2025 CAT Q3"],
+        tasks: [
+          { id: "d17_1", mins: 150, tag: "CAT · Tier 5", text: "Redraw weakest question from Day 16 fixing neatness & shading" },
+          { id: "d17_2", mins: 90, tag: "CAT · Tier 5", text: "Poster / T-shirt graphic design with bold typography" },
+          { id: "d17_3", mins: 60, tag: "GAT", text: "Re-solve every wrong English & LR question from Day 16" }
+        ]},
+
+      // Tier 6: Days 18-22
+      { day: 18, date: "Tue, 29 Dec", tier: 6, hours: 5, isWeekend: false, pyqs: ["2025 Q49", "2026 Quant Q8"],
+        tasks: [
+          { id: "d18_1", mins: 120, tag: "QUANT · Tier 6", text: "Percentages, Profit & Loss & Successive Discounts (25 Qs)" },
+          { id: "d18_2", mins: 120, tag: "CAT", text: "Timed Product Design Drill (45 mins: wearable/travel gear)" },
+          { id: "d18_3", mins: 60, tag: "GAT", text: "2 Reading Comprehension passages + 10 Parajumbles" }
+        ]},
+      { day: 19, date: "Wed, 30 Dec", tier: 6, hours: 5, isWeekend: false, pyqs: ["2025 Q48", "2025 Q59", "2026 Quant Q4"],
+        tasks: [
+          { id: "d19_1", mins: 120, tag: "QUANT · Tier 6", text: "Ratio, Ages & LCM-method Time & Work / Pipes (25 Qs)" },
+          { id: "d19_2", mins: 120, tag: "CAT", text: "Sequential Storytelling (4-panel comic strip with dialogue)" },
+          { id: "d19_3", mins: 60, tag: "GK", text: "Famous Fashion Designers, Luxury Houses & Eco-marks" }
+        ]},
+      { day: 20, date: "Thu, 31 Dec", tier: 6, hours: 5, isWeekend: false, pyqs: ["2025 Q56"],
+        tasks: [
+          { id: "d20_1", mins: 120, tag: "QUANT · Tier 6", text: "Simple & Compound Interest (10% powers) + Time-Speed-Distance" },
+          { id: "d20_2", mins: 120, tag: "CAT", text: "Timed 2D Grid Pattern (45 mins) + fineliner polish" },
+          { id: "d20_3", mins: 60, tag: "GAT", text: "Pie Charts & Data Interpretation (2 sets)" }
+        ]},
+      { day: 21, date: "Fri, 1 Jan", tier: 6, hours: 5, isWeekend: false, pyqs: ["2025 Q48", "2025 Q49", "2025 Q59"],
+        tasks: [
+          { id: "d21_1", mins: 90, tag: "QUANT · Tier 6", text: "Mixed Core-5 Arithmetic Speed Drill (25 Qs in 25 mins)" },
+          { id: "d21_2", mins: 120, tag: "CAT", text: "Timed Observational Drawing (45 mins: phone UI / teacup)" },
+          { id: "d21_3", mins: 90, tag: "GAT", text: "50-Question Mixed GAT Sprint + Negative-marking audit" }
+        ]},
+      { day: 22, date: "Sat, 2 Jan", tier: 6, hours: 7, isWeekend: true, pyqs: ["2026 Quant Q4", "2026 Quant Q8"],
+        tasks: [
+          { id: "d22_1", mins: 180, tag: "MOCK 1 · CAT", text: "Full Mock Test 1 — CAT (3 hours strict exam timing)" },
+          { id: "d22_2", mins: 120, tag: "MOCK 1 · GAT", text: "Full Mock Test 1 — GAT (2 hours, 100 Qs)" },
+          { id: "d22_3", mins: 120, tag: "REVIEW", text: "Same-day Mock 1 scoring, accuracy check & error log" }
+        ]},
+
+      // Tier 7: Days 23-29
+      { day: 23, date: "Sun, 3 Jan", tier: 7, hours: 7, isWeekend: true, pyqs: ["2025 CAT Q2"],
+        tasks: [
+          { id: "d23_1", mins: 180, tag: "MOCK 2 · CAT", text: "Full Mock Test 2 — CAT (3 hours, actual shift timing)" },
+          { id: "d23_2", mins: 120, tag: "MOCK 2 · GAT", text: "Full Mock Test 2 — GAT (2 hours, 100 Qs)" },
+          { id: "d23_3", mins: 120, tag: "REVIEW", text: "Guess-elimination review & redraw weakest CAT section" }
+        ]},
+      { day: 24, date: "Mon, 4 Jan", tier: 7, hours: 5, isWeekend: false, pyqs: ["2025 Q42"],
+        tasks: [
+          { id: "d24_1", mins: 120, tag: "QUANT · Tier 7", text: "Mensuration (6s², cylinder, circle/path) & P&C word arrangements" },
+          { id: "d24_2", mins: 120, tag: "CAT · Tier 7", text: "Weak-Area Clinic: Human figures & hands holding objects (30m drills)" },
+          { id: "d24_3", mins: 60, tag: "GAT", text: "Quant Formula Cheat Sheet rapid recall" }
+        ]},
+      { day: 25, date: "Tue, 5 Jan", tier: 7, hours: 5, isWeekend: false, pyqs: ["2025 CAT Q2"],
+        tasks: [
+          { id: "d25_1", mins: 120, tag: "CAT · Tier 7", text: "Color rendering speed & clean fineliner inking clinic" },
+          { id: "d25_2", mins: 120, tag: "ENG", text: "50 Vocab, Foreign Words & Grammar Rules Rapid Fire (25 mins)" },
+          { id: "d25_3", mins: 60, tag: "LR", text: "20 Visual Reasoning + 10 Seating/Scheduling puzzles" }
+        ]},
+      { day: 26, date: "Wed, 6 Jan", tier: 7, hours: 5, isWeekend: false, pyqs: ["2025 CAT Q1", "2025 CAT Q2", "2025 CAT Q3"],
+        tasks: [
+          { id: "d26_1", mins: 180, tag: "MOCK 3 · CAT", text: "Full Mock Test 3 — CAT (finish 15 mins early for polish)" },
+          { id: "d26_2", mins: 120, tag: "MOCK 3 · GAT", text: "Full Mock Test 3 — GAT (target 85+ attempts, 85%+ accuracy)" }
+        ]},
+      { day: 27, date: "Thu, 7 Jan", tier: 7, hours: 5, isWeekend: false, pyqs: ["2025 Q77", "2025 Q99"],
+        tasks: [
+          { id: "d27_1", mins: 120, tag: "CAT · Tier 7", text: "Thumbnail Ideation Drill: 6 different prompts, 10 mins each" },
+          { id: "d27_2", mins: 120, tag: "GK", text: "GK Mega-Revision: Embroideries, Fibres, Paintings & Current Affairs" },
+          { id: "d27_3", mins: 60, tag: "FLASHCARDS", text: "Clear all remaining Flashcards in the app" }
+        ]},
+      { day: 28, date: "Fri, 8 Jan", tier: 7, hours: 5, isWeekend: false, pyqs: ["2025 Q42", "2025 Q64"],
+        tasks: [
+          { id: "d28_1", mins: 120, tag: "CAT · Light", text: "Light CAT Polish: 1 Grid + 1 Product Brief (don't overwork wrist)" },
+          { id: "d28_2", mins: 120, tag: "GAT · Sprint", text: "Final GAT Sectional Sprint (40 Qs in 30 mins)" },
+          { id: "d28_3", mins: 60, tag: "CHEAT SHEET", text: "Review Shortcuts tab + Error Log one final time" }
+        ]},
+      { day: 29, date: "Sat, 9 Jan", tier: 7, hours: 4, isWeekend: true, pyqs: [],
+        tasks: [
+          { id: "d29_1", mins: 60, tag: "CAT · Warmup", text: "1h light sketchbook & color swatch review (rest wrist)" },
+          { id: "d29_2", mins: 120, tag: "GAT · Final", text: "Final GK & Grammar flashcards + Exam-day time plan" },
+          { id: "d29_3", mins: 60, tag: "EXAM KIT", text: "Pack admit card, ID, HB/2B/4B pencils, fineliner & color pencils; sleep early!" }
+        ]}
+    ];
+
+    const FLASHCARDS = [
+      { cat: "embroidery", tag: "Embroidery · Kashmir", q: "Kashida", a: "Kashmir", h: "Known for single-stitch floral & paisley motifs." },
+      { cat: "embroidery", tag: "Embroidery · Bengal", q: "Kantha", a: "West Bengal", h: "Running-stitch quilting on layered old sarees/dhotis." },
+      { cat: "embroidery", tag: "Embroidery · Karnataka", q: "Kasuti", a: "Karnataka", h: "Geometric folk embroidery with no knots." },
+      { cat: "embroidery", tag: "Embroidery · Punjab", q: "Phulkari", a: "Punjab", h: "'Flower work' using bright floss silk on khaddar." },
+      { cat: "embroidery", tag: "Repeated 2025 & 2026", q: "Pochampally Ikat", a: "Telangana", h: "Uses the traditional Ikat resist-dyeing technique." },
+      { cat: "embroidery", tag: "Metallic Embroidery", q: "Zardozi", a: "Gold & Silver Metal Thread Embroidery", h: "Heavy, ornate work using metallic wires, beads & pearls." },
+      { cat: "fibres", tag: "Regenerated Fibre", q: "Rayon-Cuprammonium", a: "Regenerated / Man-made Cellulose Fibre", h: "NOT a natural fibre (2025 Q78)." },
+      { cat: "fibres", tag: "Elastomeric Fibre", q: "Spandex (Elastane)", a: "Synthetic Stretch / Elastomeric Fibre", h: "Tested in 2025 Q84." },
+      { cat: "fibres", tag: "Protein Fibre", q: "Silk & Wool", a: "Natural Animal Protein Fibres", h: "Silk comes from silkworm secretion (2025 Q100)." },
+      { cat: "fibres", tag: "Indian Cotton", q: "Malmal (Mulmul)", a: "Fine Variety of Cotton", h: "Tested in 2025 Q88." },
+      { cat: "foreign", tag: "Latin Phrase", q: "Bona fide", a: "Genuine / In Good Faith", h: "Tested in 2025 Q25." },
+      { cat: "foreign", tag: "French Phrase", q: "Faux pas", a: "Social Blunder / Gaffe", h: "Tested in 2025 Q25." },
+      { cat: "foreign", tag: "Latin Phrase", q: "Vox Populi", a: "Voice of the People (Latin)", h: "Tested in 2025 Q33." },
+      { cat: "foreign", tag: "Latin Phrase", q: "Sui generis", a: "Unique / On One's Own / In a Class by Itself", h: "Tested in 2025 Q13." },
+      { cat: "foreign", tag: "Bridge Language", q: "Lingua franca", a: "Common Language Spoken by Different Groups", h: "Tested in 2025 Q13." },
+      { cat: "art", tag: "NIFT Initiative", q: "VisioNxt", a: "India's First Fashion Forecasting Initiative", h: "Led by NIFT (2025 Q90)." },
+      { cat: "art", tag: "Color Theory", q: "Monochromatic Colours", a: "Tints & Shades of a Single Hue", h: "Tested in 2025 Q87." },
+      { cat: "art", tag: "Folk Painting · 2026", q: "Basohli Painting", a: "Hindu Mythology (Rasamanjari & Krishna Leela)", h: "Pahari miniature style (2026 GK Q3)." },
+      { cat: "art", tag: "Folk Painting · 2026", q: "Pattachitra (Raghurajpur)", a: "Odisha · Stories of Lord Jagannath", h: "Tested in 2026 GK Q9." }
+    ];
+
+    const STORAGE_KEY = "nift_mobile_hub_v2";
+    let appState = { tasks: {}, solvedPyqs: {}, masteredCards: {}, dark: false, viewMode: "tier" };
+
+    // Active Task Timer State
+    let activeTask = null; // { id, day, text, mins, remainingSecs, elapsedSecs }
+    let activeTaskInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            tasks: parsed.tasks || {},
+            solvedPyqs: parsed.solvedPyqs || {},
+            masteredCards: parsed.masteredCards || {},
+            dark: Boolean(parsed.dark),
+            viewMode: parsed.viewMode || "tier"
+          };
+        }
+      } catch (e) {}
+      applyDarkMode();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function applyDarkMode() {
+      document.documentElement.classList.toggle("dark", appState.dark);
+      document.getElementById("dark-icon").textContent = appState.dark ? "☀️" : "🌙";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    document.getElementById("btn-dark-toggle").addEventListener("click", () => {
+      appState.dark = !appState.dark;
+      applyDarkMode();
+      saveState();
+    });
+
+    function updateProgress() {
+      const total = DAYS_PLAN.reduce((sum, d) => sum + d.tasks.length, 0);
+      let done = 0;
+      DAYS_PLAN.forEach(d => d.tasks.forEach(tk => { if (appState.tasks[tk.id]) done++; }));
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("progress-label").textContent = `${pct}% (${done}/${total} tasks)`;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+
+      const pyqCount = Object.values(appState.solvedPyqs).filter(Boolean).length;
+      document.getElementById("pyq-solved-badge").textContent = `${pyqCount} PYQs Solved`;
+    }
+
+    function renderDayCard(d) {
+      const dayDone = d.tasks.every(tk => appState.tasks[tk.id]);
+      const isRunningDay = activeTask && activeTask.day === d.day;
+
+      return `
+        <article id="day-card-${d.day}" class="bg-white dark:bg-slate-900 rounded-2xl border ${dayDone ? "border-emerald-300 dark:border-emerald-700" : isRunningDay ? "border-indigo-500 ring-2 ring-indigo-500/20" : "border-slate-200 dark:border-slate-800"} shadow-sm p-4 transition">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${dayDone ? "bg-emerald-600 text-white" : "bg-slate-900 dark:bg-indigo-600 text-white"}">
+                Day ${d.day}
+              </span>
+              <span class="text-sm font-bold">${d.date}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+                Tier ${d.tier}
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${d.isWeekend ? "bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"}">
+                ${d.isWeekend ? "Weekend" : "Weekday"} · ${d.hours}h
+              </span>
+            </div>
+            ${dayDone ? `<span class="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">✓ Done</span>` : ""}
+          </div>
+
+          <div class="mt-3 space-y-2">
+            ${d.tasks.map(tk => {
+              const checked = Boolean(appState.tasks[tk.id]);
+              const isRunning = activeTask && activeTask.id === tk.id;
+              return `
+                <div class="flex items-center gap-2.5 p-2.5 rounded-xl border transition ${
+                  isRunning
+                    ? "bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 dark:border-indigo-600"
+                    : checked
+                      ? "bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800"
+                      : "bg-slate-50 dark:bg-slate-800/60 border-slate-100 dark:border-slate-800"
+                }">
+                  <input type="checkbox" data-task-id="${tk.id}" ${checked ? "checked" : ""}
+                    aria-label="Mark task complete"
+                    class="h-5 w-5 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
+                  <button type="button" data-start-task="${tk.id}" data-day="${d.day}" data-mins="${tk.mins}"
+                    class="flex-1 text-left min-w-0 cursor-pointer">
+                    <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${tk.tag}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300">⏱ ${tk.mins}m</span>
+                      ${isRunning ? `<span class="text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400 animate-pulse">● Running</span>` : ""}
+                    </div>
+                    <p class="text-xs sm:text-sm leading-snug ${checked ? "task-done" : "font-medium"}">${tk.text}</p>
+                  </button>
+                  <button type="button" data-start-task="${tk.id}" data-day="${d.day}" data-mins="${tk.mins}"
+                    class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95 ${
+                      isRunning
+                        ? "bg-rose-600 text-white"
+                        : "bg-indigo-600 hover:bg-indigo-700 text-white"
+                    }">
+                    ${isRunning ? "Running" : "▶ Start"}
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          ${d.pyqs && d.pyqs.length > 0 ? `
+            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-bold text-slate-400 uppercase mr-1">PYQs:</span>
+              ${d.pyqs.map(id => {
+                const solved = Boolean(appState.solvedPyqs[id]);
+                return `
+                  <button type="button" data-pyq-id="${id}"
+                    class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition active:scale-95 ${solved
+                      ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700"
+                      : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100"}">
+                    ${solved ? "✓ " : ""}${id}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          ` : ""}
+        </article>
+      `;
+    }
+
+    function renderPlan() {
+      const container = document.getElementById("tiers-container");
+      const modeTierBtn = document.getElementById("mode-tier-day");
+      const modeFlatBtn = document.getElementById("mode-flat-day");
+
+      if (appState.viewMode === "tier") {
+        modeTierBtn.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs";
+        modeFlatBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-white/90 hover:text-white";
+
+        let html = "";
+        for (let t = 1; t <= 7; t++) {
+          const meta = TIER_META[t];
+          const daysInTier = DAYS_PLAN.filter(d => d.tier === t);
+          html += `
+            <section class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 px-1 pt-2">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${meta.badge}</span>
+                  <h3 class="text-sm sm:text-base font-extrabold">${meta.title}</h3>
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  ${meta.marks}
+                </span>
+              </div>
+              <div class="space-y-3">
+                ${daysInTier.map(renderDayCard).join("")}
+              </div>
+            </section>
+          `;
+        }
+        container.innerHTML = html;
+      } else {
+        modeFlatBtn.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs";
+        modeTierBtn.className = "px-3 py-1 rounded-lg text-xs font-bold text-white/90 hover:text-white";
+        container.innerHTML = `<div class="space-y-3">${DAYS_PLAN.map(renderDayCard).join("")}</div>`;
+      }
+      updateProgress();
+    }
+
+    document.getElementById("mode-tier-day").addEventListener("click", () => {
+      appState.viewMode = "tier";
+      saveState();
+      renderPlan();
+    });
+
+    document.getElementById("mode-flat-day").addEventListener("click", () => {
+      appState.viewMode = "flat";
+      saveState();
+      renderPlan();
+    });
+
+    document.getElementById("btn-jump-pending").addEventListener("click", () => {
+      const nextDay = DAYS_PLAN.find(d => !d.tasks.every(tk => appState.tasks[tk.id]));
+      if (!nextDay) {
+        showToast("All 29 days completed!");
+        return;
+      }
+      const el = document.getElementById(`day-card-${nextDay.day}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    // Click Task -> Start Task Timer
+    function formatClock(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startTaskTimer(taskId, dayNum, mins) {
+      const dayObj = DAYS_PLAN.find(d => d.day === dayNum);
+      const taskObj = dayObj ? dayObj.tasks.find(t => t.id === taskId) : null;
+      if (!taskObj) return;
+
+      // If clicking the already running task's button, treat as Stop
+      if (activeTask && activeTask.id === taskId) {
+        stopTaskTimer();
+        return;
+      }
+
+      clearInterval(activeTaskInterval);
+      activeTask = {
+        id: taskId,
+        day: dayNum,
+        text: taskObj.text,
+        mins: mins,
+        remainingSecs: mins * 60,
+        elapsedSecs: 0
+      };
+
+      document.getElementById("active-task-meta").textContent = `Day ${dayNum} · ${taskObj.tag} (${mins}m assigned)`;
+      document.getElementById("active-task-title").textContent = taskObj.text;
+      document.getElementById("active-task-clock").textContent = formatClock(activeTask.remainingSecs);
+      document.getElementById("active-task-bar").classList.remove("hidden");
+
+      activeTaskInterval = setInterval(() => {
+        if (!activeTask) return;
+        activeTask.elapsedSecs++;
+        if (activeTask.remainingSecs > 0) {
+          activeTask.remainingSecs--;
+          document.getElementById("active-task-clock").textContent = formatClock(activeTask.remainingSecs);
+        } else {
+          clearInterval(activeTaskInterval);
+          activeTaskInterval = null;
+          playChime();
+          stopTaskTimer();
+        }
+      }, 1000);
+
+      renderPlan();
+      showToast(`Timer started (${mins}m)`);
+    }
+
+    function stopTaskTimer() {
+      if (!activeTask) return;
+      clearInterval(activeTaskInterval);
+      activeTaskInterval = null;
+
+      const minsSpent = Math.max(1, Math.round(activeTask.elapsedSecs / 60));
+      document.getElementById("confirm-task-desc").textContent = activeTask.text;
+      document.getElementById("confirm-task-elapsed").textContent =
+        `Day ${activeTask.day} · Assigned: ${activeTask.mins}m · Time logged: ${minsSpent}m`;
+      document.getElementById("confirm-task-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-stop-task-timer").addEventListener("click", stopTaskTimer);
+
+    document.getElementById("btn-confirm-agree").addEventListener("click", () => {
+      if (activeTask) {
+        appState.tasks[activeTask.id] = true;
+        saveState();
+      }
+      activeTask = null;
+      document.getElementById("active-task-bar").classList.add("hidden");
+      document.getElementById("confirm-task-modal").classList.add("hidden");
+      renderPlan();
+      showToast("Task ticked as Done!");
+    });
+
+    document.getElementById("btn-confirm-not-yet").addEventListener("click", () => {
+      activeTask = null;
+      document.getElementById("active-task-bar").classList.add("hidden");
+      document.getElementById("confirm-task-modal").classList.add("hidden");
+      renderPlan();
+    });
+
+    // Event delegation on tiers-container
+    document.getElementById("tiers-container").addEventListener("change", (e) => {
+      const id = e.target.dataset.taskId;
+      if (id) {
+        appState.tasks[id] = e.target.checked;
+        saveState();
+        renderPlan();
+      }
+    });
+
+    document.getElementById("tiers-container").addEventListener("click", (e) => {
+      const pyqBtn = e.target.closest("[data-pyq-id]");
+      if (pyqBtn) {
+        openPyqModal(pyqBtn.dataset.pyqId);
+        return;
+      }
+      const startEl = e.target.closest("[data-start-task]");
+      if (startEl) {
+        startTaskTimer(startEl.dataset.startTask, Number(startEl.dataset.day), Number(startEl.dataset.mins));
+      }
+    });
+
+    // PYQ Quiz Modal Logic
+    let currentPyqId = null;
+    const modal = document.getElementById("pyq-modal");
+
+    function openPyqModal(id) {
+      const item = PYQ_BANK[id];
+      if (!item) return;
+      currentPyqId = id;
+      document.getElementById("modal-badge").textContent = id;
+      document.getElementById("modal-section").textContent = item.section;
+      document.getElementById("modal-question").textContent = item.q;
+      document.getElementById("modal-solution-box").classList.add("hidden");
+      document.getElementById("modal-reveal").classList.remove("hidden");
+
+      const optsEl = document.getElementById("modal-options");
+      if (item.options && item.options.length > 0) {
+        optsEl.innerHTML = item.options.map((opt, idx) => `
+          <button type="button" data-opt-idx="${idx}"
+            class="w-full text-left p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm font-semibold hover:border-indigo-400 transition">
+            <span class="inline-block w-5 text-slate-400">${idx + 1}.</span> ${opt}
+          </button>
+        `).join("");
+      } else {
+        optsEl.innerHTML = `<p class="text-xs italic text-slate-500 dark:text-slate-400">Drawing prompt — sketch on paper first, then tap Reveal Solution for the scoring checklist.</p>`;
+      }
+      modal.classList.remove("hidden");
+    }
+
+    document.getElementById("modal-options").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-opt-idx]");
+      if (!btn || !currentPyqId) return;
+      const idx = Number(btn.dataset.optIdx);
+      const item = PYQ_BANK[currentPyqId];
+
+      document.querySelectorAll("#modal-options button").forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.correct) {
+          b.className = "w-full text-left p-3 rounded-2xl border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm font-bold";
+        } else if (i === idx && i !== item.correct) {
+          b.className = "w-full text-left p-3 rounded-2xl border border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 text-xs sm:text-sm font-bold";
+        }
+      });
+      revealSolution();
+    });
+
+    function revealSolution() {
+      if (!currentPyqId) return;
+      const item = PYQ_BANK[currentPyqId];
+      const box = document.getElementById("modal-solution-box");
+      const ansLine = document.getElementById("modal-answer-line");
+      const solText = document.getElementById("modal-solution-text");
+
+      ansLine.textContent = item.correct !== null
+        ? `Correct Answer: Option ${item.correct + 1} (${item.options[item.correct]})`
+        : "CAT Scoring Guide";
+      solText.textContent = item.sol;
+      box.classList.remove("hidden");
+      document.getElementById("modal-reveal").classList.add("hidden");
+
+      appState.solvedPyqs[currentPyqId] = true;
+      saveState();
+      renderPlan();
+    }
+
+    document.getElementById("modal-reveal").addEventListener("click", revealSolution);
+    document.getElementById("modal-close").addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+
+    // Flashcards Logic
+    let fcCat = "all";
+    let fcIndex = 0;
+
+    function getFilteredCards() {
+      return fcCat === "all" ? FLASHCARDS : FLASHCARDS.filter(c => c.cat === fcCat);
+    }
+
+    function renderFlashcard() {
+      const list = getFilteredCards();
+      if (fcIndex >= list.length) fcIndex = 0;
+      const card = list[fcIndex];
+      document.getElementById("fc-card").classList.remove("card-flipped");
+      document.getElementById("fc-tag").textContent = card.tag;
+      document.getElementById("fc-front").textContent = card.q;
+      document.getElementById("fc-back").textContent = card.a;
+      document.getElementById("fc-hint").textContent = card.h;
+      document.getElementById("fc-counter").textContent = `${fcIndex + 1} / ${list.length}`;
+
+      const mastered = Object.values(appState.masteredCards).filter(Boolean).length;
+      document.getElementById("fc-mastered-count").textContent = `${mastered} of ${FLASHCARDS.length} cards mastered`;
+    }
+
+    document.getElementById("fc-card").addEventListener("click", function () {
+      this.classList.toggle("card-flipped");
+    });
+
+    document.getElementById("fc-prev").addEventListener("click", () => {
+      const list = getFilteredCards();
+      fcIndex = (fcIndex - 1 + list.length) % list.length;
+      renderFlashcard();
+    });
+
+    document.getElementById("fc-next").addEventListener("click", () => {
+      const list = getFilteredCards();
+      fcIndex = (fcIndex + 1) % list.length;
+      renderFlashcard();
+    });
+
+    document.getElementById("fc-mastered").addEventListener("click", () => {
+      const list = getFilteredCards();
+      const card = list[fcIndex];
+      appState.masteredCards[card.q] = true;
+      saveState();
+      fcIndex = (fcIndex + 1) % list.length;
+      renderFlashcard();
+    });
+
+    document.getElementById("fc-categories").addEventListener("click", (e) => {
+      const btn = e.target.closest(".fc-cat-btn");
+      if (!btn) return;
+      fcCat = btn.dataset.cat;
+      fcIndex = 0;
+      document.querySelectorAll(".fc-cat-btn").forEach(b => {
+        b.className = b === btn
+          ? "fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-indigo-600 text-white"
+          : "fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700";
+      });
+      renderFlashcard();
+    });
+
+    // Standalone CAT Timer Logic
+    let timerDuration = 45 * 60;
+    let timerRemaining = 45 * 60;
+    let timerInterval = null;
+
+    function updateTimerDisplay() {
+      document.getElementById("timer-display").textContent = formatClock(timerRemaining);
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.8);
+      } catch (e) {}
+    }
+
+    document.querySelectorAll(".timer-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById("timer-toggle").textContent = "Start Timer";
+        const mins = Number(btn.dataset.mins);
+        timerDuration = mins * 60;
+        timerRemaining = timerDuration;
+        document.querySelectorAll(".timer-preset").forEach(b => {
+          b.className = b === btn
+            ? "timer-preset py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition"
+            : "timer-preset py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition";
+        });
+        updateTimerDisplay();
+      });
+    });
+
+    document.getElementById("timer-toggle").addEventListener("click", () => {
+      const btn = document.getElementById("timer-toggle");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Resume Timer";
+      } else {
+        btn.textContent = "Pause Timer";
+        timerInterval = setInterval(() => {
+          if (timerRemaining > 0) {
+            timerRemaining--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = "Start Timer";
+            playChime();
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById("timer-reset").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRemaining = timerDuration;
+      document.getElementById("timer-toggle").textContent = "Start Timer";
+      updateTimerDisplay();
+    });
+
+    // Bottom Tab Navigation
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        ["plan", "cards", "cheat", "timer"].forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle("hidden", v !== target);
+        });
+        document.querySelectorAll(".nav-tab").forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? "nav-tab py-2.5 flex flex-col items-center gap-0.5 text-indigo-600 dark:text-indigo-400 font-bold"
+            : "nav-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium";
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+
+    // Allowed Study Apps Picker (Custom Allowlist for Android APK)
+    const DEFAULT_STUDY_APPS = [
+      { name: "YouTube", pkg: "com.google.android.youtube" },
+      { name: "Gemini", pkg: "com.google.android.apps.bard" },
+      { name: "Google Chrome", pkg: "com.android.chrome" },
+      { name: "Google Drive", pkg: "com.google.android.apps.docs" },
+      { name: "Google Keep", pkg: "com.google.android.keep" },
+      { name: "Calculator", pkg: "com.google.android.calculator" }
+    ];
+    let installedApps = [...DEFAULT_STUDY_APPS];
+    let allowedPkgs = new Set(["com.google.android.youtube", "com.google.android.apps.bard", "com.android.chrome"]);
+
+    function loadAllowedApps() {
+      try {
+        if (window.AndroidBridge && window.AndroidBridge.getInstalledAppsJson) {
+          const rawApps = window.AndroidBridge.getInstalledAppsJson();
+          const parsedApps = JSON.parse(rawApps);
+          if (Array.isArray(parsedApps) && parsedApps.length > 0) {
+            installedApps = parsedApps;
+          }
+        }
+        const saved = localStorage.getItem("nift_allowed_pkgs_v1");
+        if (saved) {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr)) allowedPkgs = new Set(arr);
+        }
+        syncAllowedAppsToAndroid();
+      } catch (e) {}
+    }
+
+    function syncAllowedAppsToAndroid() {
+      try {
+        localStorage.setItem("nift_allowed_pkgs_v1", JSON.stringify([...allowedPkgs]));
+        if (window.AndroidBridge && window.AndroidBridge.setAllowedApps) {
+          window.AndroidBridge.setAllowedApps([...allowedPkgs].join(","));
+        }
+      } catch (e) {}
+    }
+
+    function renderAppsModal(filter = "") {
+      const listEl = document.getElementById("apps-list");
+      const q = filter.trim().toLowerCase();
+      const filtered = installedApps.filter(a => !q || a.name.toLowerCase().includes(q) || a.pkg.toLowerCase().includes(q));
+      listEl.innerHTML = filtered.map(a => {
+        const checked = allowedPkgs.has(a.pkg);
+        return `
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl border ${checked ? "border-indigo-300 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-950/40" : "border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50"} cursor-pointer">
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">${a.name}</p>
+              <p class="text-[10px] text-slate-400 truncate">${a.pkg}</p>
+            </div>
+            <input type="checkbox" data-app-pkg="${a.pkg}" ${checked ? "checked" : ""}
+              class="h-5 w-5 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+          </label>
+        `;
+      }).join("") || `<p class="text-xs text-center text-slate-400 py-6">No matching apps found.</p>`;
+      document.getElementById("apps-selected-count").textContent = `${allowedPkgs.size} selected`;
+    }
+
+    document.getElementById("btn-allowed-apps").addEventListener("click", () => {
+      document.getElementById("apps-search").value = "";
+      renderAppsModal("");
+      document.getElementById("apps-modal").classList.remove("hidden");
+    });
+    document.getElementById("apps-modal-close").addEventListener("click", () => {
+      document.getElementById("apps-modal").classList.add("hidden");
+    });
+    document.getElementById("apps-modal").addEventListener("click", (e) => {
+      if (e.target === document.getElementById("apps-modal")) {
+        document.getElementById("apps-modal").classList.add("hidden");
+      }
+    });
+    document.getElementById("apps-search").addEventListener("input", (e) => {
+      renderAppsModal(e.target.value);
+    });
+    document.getElementById("apps-list").addEventListener("change", (e) => {
+      const pkg = e.target.dataset.appPkg;
+      if (!pkg) return;
+      if (e.target.checked) allowedPkgs.add(pkg);
+      else allowedPkgs.delete(pkg);
+      document.getElementById("apps-selected-count").textContent = `${allowedPkgs.size} selected`;
+    });
+    document.getElementById("apps-save-btn").addEventListener("click", () => {
+      syncAllowedAppsToAndroid();
+      document.getElementById("apps-modal").classList.add("hidden");
+      showToast(`Saved ${allowedPkgs.size} allowed study apps!`);
+    });
+
+    // Init
+    loadState();
+    loadAllowedApps();
+    renderPlan();
+    renderFlashcard();
+    updateTimerDisplay();
+  </script>
+</body>
+</html>
